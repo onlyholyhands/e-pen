@@ -1,0 +1,55 @@
+{
+  "name": "c-pen",
+  "version": "1.0.0",
+  "description": "Desktop rich-text capture: type your saved Quill drafts into any app with Ctrl+Shift+T",
+  "main": "main.js",
+  "scripts": {
+    "start": "nodemon --ext js,css,html --exec electron .",
+    "build": "electron-builder",
+    "dist": "electron-builder --win nsis portable"
+  },
+  "keywords": [
+    "electron",
+    "quill",
+    "hotkey",
+    "productivity",
+    "text-typing"
+  ],
+  "author": "officialjoelsage",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "electron": "^42.3.3",
+    "electron-builder": "^26.15.3",
+    "nodemon": "^3.1.14"
+  },
+  "dependencies": {
+    "@nut-tree-fork/nut-js": "^4.2.6"
+  },
+  "build": {
+    "appId": "com.cpen.desktop",
+    "productName": "C-PEN",
+    "files": [
+      "main.js",
+      "preload.js",
+      "worker-saves.js",
+      "constants.js",
+      "index.html",
+      "src/**/*",
+      "!src/holographic_orb.png"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}

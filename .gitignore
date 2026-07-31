@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+out/
+
+# Runtime data
+saves/
+
+# Scratch / backups
+*.bak
+*.bak2
+test.txt
+
+# Logs
+npm-debug.log*
+*.log
+
+# Claude Code local settings
+.claude/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

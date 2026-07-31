@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src http://127.0.0.1:*; script-src 'self'" />
+  <title>C-PEN</title>
+  <!-- Local assets only (no CDN) so the app works offline -->
+  <script src="./src/vendor/lucide.min.js"></script>
+  <link rel="stylesheet" href="./src/style.css" />
+  <link rel="stylesheet" href="./src/quill/css/quill.snow.css" />
+</head>
+
+<body>
+
+  <!-- Main Content Area -->
+  <main class="main-content">
+    <!-- Top Header -->
+    <header class="top-header">
+      <!-- Header Resources Widget -->
+      <div class="header-resources-widget">
+        <button id="widget-resources-btn" class="widget-resources-btn" aria-expanded="false"
+          aria-haspopup="menu">
+          <i data-lucide="book-marked"></i>
+          <span>Resources</span>
+          <i data-lucide="chevron-down" class="widget-chevron"></i>
+        </button>
+
+        <!-- Popover Dropdown -->
+        <div id="resources-dropdown" class="resources-dropdown-popover hidden" role="menu">
+          <a href="#" class="dropdown-item" role="menuitem">
+            <i data-lucide="book-open"></i>
+            <span>Learn</span>
+          </a>
+          <a href="#" class="dropdown-item" role="menuitem">
+            <i data-lucide="headphones"></i>
+            <span>Help Center</span>
+          </a>
+          <a href="#" class="dropdown-item" role="menuitem">
+            <i data-lucide="newspaper"></i>
+            <span>Blog</span>
+          </a>
+          <a href="#" class="dropdown-item" role="menuitem">
+            <i data-lucide="graduation-cap"></i>
+            <span>Careers</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="search-container">
+        <div class="search-input-wrapper">
+          <i data-lucide="search" class="search-icon"></i>
+          <input type="text" placeholder="Search..." class="search-input" />
+          <kbd class="search-kbd">⌘/</kbd>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <button id="theme-toggle" class="header-icon-btn" aria-label="Toggle Theme"><i data-lucide="moon"></i></button>
+      </div>
+    </header>
+
+    <!-- Scrollable Workspace Content -->
+    <div class="workspace-scroll">
+      <!-- Assistant Orb & Header Greeting -->
+      <section class="assistant-hub">
+        <div class="orb-container">
+          <!-- <img src="./src/holographic_orb.png" alt="AI Agent Orb" class="orb-image" /> -->
+        </div>
+        <h1 class="assistant-greeting">Start your typing with C-PEN</h1>
+
+        <!-- Chat Input Field -->
+        <div class="chat-composer">
+          <div id="chat-input" class="chat-input"></div>
+
+          <div class="chat-composer-actions">
+            <div class="composer-left-actions">
+              <button id="save-btn" class="btn-composer-utility"><i data-lucide="save"></i>Save</button>
+              <button class="btn-composer-utility"><i data-lucide="globe"></i>Global Search</button>
+              <button class="btn-composer-utility">Content Type <i data-lucide="chevron-down"></i></button>
+            </div>
+            <div class="composer-right-actions">
+              <button class="btn-voice" aria-label="Voice Input"><i data-lucide="mic"></i></button>
+              <button id="save-item" class="btn-send" aria-label="Save draft"><i data-lucide="arrow-up"></i></button>
+            </div>
+          </div>
+        </div>
+      </section> 
+
+      <!-- Feature Grid Showcase -->
+      <section class="showcase-section">
+        <div class="filter-bar">
+          <div class="filter-tabs">
+            <button class="tab-btn active">All Items</button>
+            <button class="tab-btn">Saved Items</button>
+            <button class="tab-btn">My Templates</button>
+          </div>
+          <div class="filter-controls">
+            <button class="filter-icon-btn" aria-label="Search items"><i data-lucide="search"></i></button>
+            <button class="filter-icon-btn" aria-label="Filter items"><i data-lucide="sliders-horizontal"></i></button>
+            <button class="filter-icon-btn" aria-label="More options"><i data-lucide="more-vertical"></i></button>
+          </div>
+        </div>
+
+        <div class="cards-grid" id="saved-items-grid">
+          <p class="saved-items-empty" id="saved-items-empty">No saved drafts yet. Start typing and click the send
+            button to save.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="./src/renderer.js"></script>
+  <script src="./src/quill/js/quill.js"></script>
+</body>
+
+</html>
