@@ -9,111 +9,173 @@
   <title>C-PEN</title>
   <!-- Local assets only (no CDN) so the app works offline -->
   <script src="./src/vendor/lucide.min.js"></script>
-  <link rel="stylesheet" href="./src/style.css" />
   <link rel="stylesheet" href="./src/quill/css/quill.snow.css" />
+  <link rel="stylesheet" href="./src/style.css" />
 </head>
 
 <body>
-
-  <!-- Main Content Area -->
-  <main class="main-content">
-    <!-- Top Header -->
-    <header class="top-header">
-      <!-- Header Resources Widget -->
-      <div class="header-resources-widget">
-        <button id="widget-resources-btn" class="widget-resources-btn" aria-expanded="false"
-          aria-haspopup="menu">
-          <i data-lucide="book-marked"></i>
-          <span>Resources</span>
-          <i data-lucide="chevron-down" class="widget-chevron"></i>
+  <div id="app-shell" class="app-shell">
+    <!-- Top Desktop Toolbar -->
+    <header class="app-toolbar">
+      <div class="toolbar-left">
+        <button id="sidebar-toggle-btn" class="toolbar-icon-btn" title="Toggle drafts sidebar" aria-label="Toggle drafts sidebar">
+          <i data-lucide="panel-left"></i>
         </button>
 
-        <!-- Popover Dropdown -->
-        <div id="resources-dropdown" class="resources-dropdown-popover hidden" role="menu">
-          <a href="#" class="dropdown-item" role="menuitem">
-            <i data-lucide="book-open"></i>
-            <span>Learn</span>
-          </a>
-          <a href="#" class="dropdown-item" role="menuitem">
-            <i data-lucide="headphones"></i>
-            <span>Help Center</span>
-          </a>
-          <a href="#" class="dropdown-item" role="menuitem">
-            <i data-lucide="newspaper"></i>
-            <span>Blog</span>
-          </a>
-          <a href="#" class="dropdown-item" role="menuitem">
-            <i data-lucide="graduation-cap"></i>
-            <span>Careers</span>
-          </a>
+        <span class="toolbar-divider" aria-hidden="true"></span>
+
+        <div class="target-app-picker-wrapper">
+          <button id="target-app-btn" class="target-picker-btn" aria-haspopup="listbox" aria-expanded="false"
+            title="Choose which running application to type into">
+            <i data-lucide="monitor" class="target-picker-icon"></i>
+            <span id="target-app-label">Active Window</span>
+            <i data-lucide="chevron-down" class="target-picker-chevron"></i>
+          </button>
+
+          <div id="target-app-dropdown" class="target-app-dropdown hidden">
+            <div class="target-app-dropdown-header">
+              <span>Isolated Web Target (Background)</span>
+            </div>
+            <div class="web-target-bar">
+              <input id="web-target-url" type="text" class="web-target-input" placeholder="https://example.com" aria-label="Web target URL" />
+              <button id="web-target-open-btn" type="button" class="btn-secondary">Open</button>
+            </div>
+            <div class="target-app-dropdown-header">
+              <span>Target Application</span>
+              <button id="refresh-apps-btn" class="btn-icon-xs" title="Refresh running applications" aria-label="Refresh running applications">
+                <i data-lucide="refresh-cw"></i>
+              </button>
+            </div>
+            <div id="target-app-list" class="target-app-list"></div>
+          </div>
         </div>
+
+        <button id="type-btn" class="btn-primary" title="Type into target application (Ctrl+Shift+T)">
+          <i data-lucide="play"></i>
+          <span>Type into App</span>
+        </button>
       </div>
 
-      <div class="search-container">
-        <div class="search-input-wrapper">
-          <i data-lucide="search" class="search-icon"></i>
-          <input type="text" placeholder="Search..." class="search-input" />
-          <kbd class="search-kbd">⌘/</kbd>
-        </div>
-      </div>
+      <div class="toolbar-right">
+        <button id="new-draft-btn" class="toolbar-btn" title="Create a new empty draft">
+          <i data-lucide="plus"></i>
+          <span>New Draft</span>
+        </button>
 
-      <div class="header-right">
-        <button id="theme-toggle" class="header-icon-btn" aria-label="Toggle Theme"><i data-lucide="moon"></i></button>
+        <div class="shortcuts-wrapper">
+          <button id="shortcuts-btn" class="toolbar-icon-btn" aria-haspopup="true" aria-expanded="false" aria-label="Customize global hotkeys" title="Global Hotkeys">
+            <i data-lucide="keyboard"></i>
+          </button>
+          <div id="shortcuts-dropdown" class="shortcuts-dropdown hidden">
+            <div class="target-app-dropdown-header">
+              <span>Global Hotkeys</span>
+              <button id="shortcuts-reset-btn" class="btn-link-xs" type="button">Reset</button>
+            </div>
+            <div class="shortcuts-body">
+              <label class="shortcut-field">
+                <span class="shortcut-label">Type / Pause / Resume</span>
+                <input id="hotkey-toggle-input" type="text" class="shortcut-input" readonly placeholder="Press keys..." />
+              </label>
+              <label class="shortcut-field">
+                <span class="shortcut-label">Stop Typing</span>
+                <input id="hotkey-stop-input" type="text" class="shortcut-input" readonly placeholder="Press keys..." />
+              </label>
+              <p class="shortcut-hint">Click a field and press a modifier + key combination.</p>
+            </div>
+          </div>
+        </div>
+
+        <button id="theme-toggle" class="toolbar-icon-btn" aria-label="Toggle theme" title="Toggle theme">
+          <i data-lucide="moon"></i>
+        </button>
       </div>
     </header>
 
-    <!-- Scrollable Workspace Content -->
-    <div class="workspace-scroll">
-      <!-- Assistant Orb & Header Greeting -->
-      <section class="assistant-hub">
-        <div class="orb-container">
-          <!-- <img src="./src/holographic_orb.png" alt="AI Agent Orb" class="orb-image" /> -->
+    <!-- Two-Pane Desktop Workspace -->
+    <div class="app-body">
+      <!-- Left Drafts Sidebar -->
+      <aside id="drafts-sidebar" class="drafts-sidebar" aria-label="Saved drafts">
+        <div class="sidebar-header">
+          <span class="sidebar-title">Drafts</span>
+          <span id="drafts-count" class="sidebar-count">0</span>
         </div>
-        <h1 class="assistant-greeting">Start your typing with C-PEN</h1>
 
-        <!-- Chat Input Field -->
-        <div class="chat-composer">
-          <div id="chat-input" class="chat-input"></div>
+        <div class="sidebar-search">
+          <i data-lucide="search" class="sidebar-search-icon"></i>
+          <input id="drafts-search" type="text" class="sidebar-search-input" placeholder="Filter drafts..." aria-label="Filter drafts" />
+          <kbd class="sidebar-search-kbd">⌘/</kbd>
+        </div>
 
-          <div class="chat-composer-actions">
-            <div class="composer-left-actions">
-              <button id="save-btn" class="btn-composer-utility"><i data-lucide="save"></i>Save</button>
-              <button class="btn-composer-utility"><i data-lucide="globe"></i>Global Search</button>
-              <button class="btn-composer-utility">Content Type <i data-lucide="chevron-down"></i></button>
+        <div id="drafts-list" class="drafts-list"></div>
+      </aside>
+
+      <!-- Right Editor Pane -->
+      <main class="editor-workspace">
+        <!-- macOS Accessibility Permission Banner -->
+        <div id="accessibility-banner" class="accessibility-banner hidden" role="alert">
+          <span class="accessibility-text">Accessibility permission is required on macOS to type into other apps and detect the active window.</span>
+          <div class="accessibility-actions">
+            <button id="accessibility-grant-btn" class="btn-secondary" type="button">Grant Access</button>
+            <button id="accessibility-recheck-btn" class="btn-secondary" type="button">Re-check</button>
+          </div>
+        </div>
+
+        <!-- Docked Live Typing Focus Guard HUD -->
+        <div id="typing-hud" class="typing-hud hidden" role="status" aria-live="polite">
+          <div class="typing-hud-row">
+            <span id="typing-hud-state" class="typing-hud-state state-typing">Typing</span>
+            <span class="typing-hud-target">Target: <strong id="typing-hud-target-title">Active Window</strong></span>
+            <span id="typing-hud-count" class="typing-hud-count">0 / 0</span>
+            <button id="typing-hud-pause-resume" class="btn-hud-action" title="Pause or resume typing">
+              <i data-lucide="pause"></i>
+              <span>Pause</span>
+            </button>
+            <button id="typing-hud-stop" class="btn-hud-stop" title="Cancel typing (Esc)">
+              <i data-lucide="square"></i>
+              <span>Stop (Esc)</span>
+            </button>
+          </div>
+          <div class="typing-hud-progress-track">
+            <div id="typing-hud-progress-bar" class="typing-hud-progress-bar" style="width: 0%"></div>
+          </div>
+          <p id="typing-hud-message" class="typing-hud-message"></p>
+        </div>
+
+        <!-- Quill Rich-Text Editor -->
+        <div class="editor-container">
+          <div id="chat-input" class="editor-quill"></div>
+        </div>
+
+        <!-- Bottom Editor Status & Actions Bar -->
+        <footer class="editor-statusbar">
+          <div class="statusbar-left">
+            <span id="editor-stats" class="editor-stats">0 chars · 0 words</span>
+            <span id="editor-notice" class="editor-notice" aria-live="polite"></span>
+          </div>
+          <div class="statusbar-right">
+            <div class="speed-control" title="Adjust typing speed (delay between keystrokes)">
+              <label for="typing-speed-slider" class="speed-label">Speed</label>
+              <input id="typing-speed-slider" type="range" min="0" max="120" step="5" value="100" class="speed-slider" aria-label="Typing speed" />
+              <span id="typing-speed-value" class="speed-value">20ms</span>
             </div>
-            <div class="composer-right-actions">
-              <button class="btn-voice" aria-label="Voice Input"><i data-lucide="mic"></i></button>
-              <button id="save-item" class="btn-send" aria-label="Save draft"><i data-lucide="arrow-up"></i></button>
-            </div>
+            <span class="statusbar-divider" aria-hidden="true"></span>
+            <button id="clear-btn" class="btn-secondary" title="Clear editor content">
+              <i data-lucide="eraser"></i>
+              <span>Clear</span>
+            </button>
+            <button id="save-btn" class="btn-secondary" title="Save draft (⌘S)">
+              <i data-lucide="save"></i>
+              <span>Save Draft</span>
+            </button>
           </div>
-        </div>
-      </section> 
-
-      <!-- Feature Grid Showcase -->
-      <section class="showcase-section">
-        <div class="filter-bar">
-          <div class="filter-tabs">
-            <button class="tab-btn active">All Items</button>
-            <button class="tab-btn">Saved Items</button>
-            <button class="tab-btn">My Templates</button>
-          </div>
-          <div class="filter-controls">
-            <button class="filter-icon-btn" aria-label="Search items"><i data-lucide="search"></i></button>
-            <button class="filter-icon-btn" aria-label="Filter items"><i data-lucide="sliders-horizontal"></i></button>
-            <button class="filter-icon-btn" aria-label="More options"><i data-lucide="more-vertical"></i></button>
-          </div>
-        </div>
-
-        <div class="cards-grid" id="saved-items-grid">
-          <p class="saved-items-empty" id="saved-items-empty">No saved drafts yet. Start typing and click the send
-            button to save.</p>
-        </div>
-      </section>
+        </footer>
+      </main>
     </div>
-  </main>
+  </div>
 
-  <script type="module" src="./src/renderer.js"></script>
   <script src="./src/quill/js/quill.js"></script>
+  <script type="module" src="./src/renderer.js"></script>
 </body>
 
 </html>
+ 

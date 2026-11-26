@@ -1,16 +1,10 @@
-// Preload: expose save/load/getSaves via fetch → worker HTTP bridge.
-// Falls back gracefully if contextBridge isn't available.
+// Preload: expose save/load/getSaves via fetch → worker HTTP bridge,
+// and expose window detection + Focus Guard typing via Electron IPC.
+
+const { ipcRenderer, contextBridge } = require('electron')
 
 const WORKER_PORT = Number(process.env.SAVES_WORKER_PORT) || 42085
 const BASE_URL = `http://127.0.0.1:${WORKER_PORT}`
-
-function getContextBridge() {
-  try {
-    const mod = require('electron')
-    if (mod?.contextBridge) return mod.contextBridge
-  } catch (_) { /* noop */ }
-  return null
-}
 
 function httpPost(url, body) {
   return fetch(`${BASE_URL}${url}`, {
@@ -25,6 +19,7 @@ function httpGet(url) {
 }
 
 const API = {
+  // --- Save file I/O (Worker HTTP Bridge) ---
   saveContent: (delta, uuid) => httpPost('/save', uuid ? { delta, uuid } : { delta }),
   getSaves: () => httpGet('/saves'),
   loadSave: (uuid) => httpPost('/load', { uuid }),
@@ -38,26 +33,52 @@ const API = {
     })
     window.addEventListener('unload', () => es.close())
     return () => es.close()
+  },
+
+  // --- Window Detection & Focus Guard Targeted Typing ---
+  getRunningApps: () => ipcRenderer.invoke('get-running-apps'),
+  getActiveApp: () => ipcRenderer.invoke('get-active-app'),
+  startTargetedTyping: (text, target, delayMs, selectionOffset = 0) =>
+    ipcRenderer.invoke('start-targeted-typing', { text, target, delayMs, selectionOffset }),
+  setTypingSpeed: (delayMs) => ipcRenderer.invoke('set-typing-speed', delayMs),
+  pauseTyping: () => ipcRenderer.invoke('pause-typing'),
+  resumeTyping: () => ipcRenderer.invoke('resume-typing'),
+  cancelTyping: () => ipcRenderer.invoke('cancel-typing'),
+  updateHotkeys: (shortcuts) => ipcRenderer.invoke('update-hotkeys', shortcuts),
+  checkAccessibility: () => ipcRenderer.invoke('check-accessibility'),
+  requestAccessibility: () => ipcRenderer.invoke('request-accessibility'),
+
+  // --- Isolated Web Target Window (Background Keystroke Isolation) ---
+  openWebTarget: (url) => ipcRenderer.invoke('open-web-target', url),
+  getWebTargetStatus: () => ipcRenderer.invoke('get-web-target-status'),
+  onWebTargetUpdated: (cb) => {
+    const handler = (_e, data) => {
+      try { cb(data) } catch (err) { console.error(err) }
+    }
+    ipcRenderer.on('web-target-updated', handler)
+    return () => ipcRenderer.removeListener('web-target-updated', handler)
+  },
+
+  onTypingStatus: (cb) => {
+    const handler = (_e, data) => {
+      try { cb(data) } catch (err) { console.error(err) }
+    }
+    ipcRenderer.on('typing-status', handler)
+    return () => ipcRenderer.removeListener('typing-status', handler)
+  },
+
+  onTypingProgress: (cb) => {
+    const handler = (_e, data) => {
+      try { cb(data) } catch (err) { console.error(err) }
+    }
+    ipcRenderer.on('typing-progress', handler)
+    return () => ipcRenderer.removeListener('typing-progress', handler)
   }
 }
 
-const cb = getContextBridge()
-if (cb) {
-  cb.exposeInMainWorld('electronAPI', API)
-  console.log('[preload] electronAPI exposed via worker bridge')
+if (contextBridge) {
+  contextBridge.exposeInMainWorld('electronAPI', API)
+  console.log('[preload] electronAPI exposed successfully')
 } else {
-  // Poll then expose
-  let tries = 0
-  const tick = () => {
-    const mod = require('electron')
-    if (mod?.contextBridge && tries < 100) {
-      mod.contextBridge.exposeInMainWorld('electronAPI', API)
-      console.log('[preload] electronAPI exposed (delayed)')
-      return
-    }
-    tries++
-    if (tries < 100) setTimeout(tick, 60)
-    else console.error('[preload] contextBridge never available')
-  }
-  tick()
+  window.electronAPI = API
 }
